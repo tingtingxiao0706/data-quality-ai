@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ title }}</title>
+  <style>
+    :root { --bg: #f8fafc; --card: #fff; --border: #e2e8f0; --text: #1e293b; --muted: #64748b; --high: #dc2626; --medium: #ea580c; --low: #ca8a04; --ok: #16a34a; }
+    * { box-sizing: border-box; }
+    body { font-family: "Segoe UI", "PingFang SC", sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; margin: 0; padding: 24px; }
+    .container { max-width: 900px; margin: 0 auto; }
+    h1 { font-size: 1.75rem; margin-bottom: 8px; }
+    .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
+    .summary { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 24px; }
+    .summary table { width: 100%; border-collapse: collapse; }
+    .summary th, .summary td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+    .summary th { font-weight: 600; }
+    .score { font-weight: 600; }
+    .score.high { color: var(--ok); }
+    .score.mid { color: var(--medium); }
+    .score.low { color: var(--high); }
+    .report-body { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 24px; }
+    .report-body h2 { font-size: 1.25rem; margin-top: 1.5em; margin-bottom: 0.5em; }
+    .report-body h2:first-child { margin-top: 0; }
+    .report-body table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    .report-body th, .report-body td { padding: 8px 12px; border: 1px solid var(--border); }
+    .report-body code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; }
+    .badge-high { background: #fee2e2; color: var(--high); }
+    .badge-medium { background: #ffedd5; color: var(--medium); }
+    .badge-low { background: #fef9c3; color: var(--low); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>{{ title }}</h1>
+    <p class="meta">生成时间：{{ generated_at }}</p>
+
+    <div class="summary">
+      <h2>检测汇总</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>平台 / 表</th>
+            <th>得分</th>
+            <th>问题数</th>
+            <th>高 / 中 / 低</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in summary_rows %}
+          <tr>
+            <td>{{ row.platform_name }} — {{ row.table_name }}</td>
+            <td>
+              <span class="score {% if row.score >= 80 %}high{% elif row.score >= 60 %}mid{% else %}low{% endif %}">{{ row.score }}</span>
+            </td>
+            <td>{{ row.issue_count }}</td>
+            <td><span class="badge badge-high">{{ row.high }}</span> / <span class="badge badge-medium">{{ row.medium }}</span> / <span class="badge badge-low">{{ row.low }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="report-body">
+      {{ report_html_body | safe }}
+    </div>
+  </div>
+</body>
+</html>
