@@ -8,6 +8,7 @@
 - **AI 质量检测**：将各平台核心数据的画像（结构、样本、空值/统计）发给大模型，按「完整性、一致性、准确性、时效性」维度评估并返回得分与问题列表。
 - **AI 报告生成**：基于检测结果，由 AI 撰写一份结构化的 Markdown 报告（总体结论、分平台总结、优先改进建议）。
 - **HTML 报告**：将 Markdown 转为 HTML，并附带检测汇总表，输出到 `output/data_quality_report.html`。
+- **Markdown 报告**：直接输出 Markdown 格式报告（含概览表格与规则明细），便于版本管理与查看，输出到 `output/data_quality_report.md`。
 
 ## 环境要求
 
@@ -66,7 +67,11 @@ python main.py
 python main.py --demo
 ```
 
-流程：加载各平台 Mock 核心数据 → 逐平台调用 AI 做质量检测 → 调用 AI 生成报告正文 → 渲染 HTML 并写入 `output/data_quality_report.html`。
+流程：加载各平台 Mock 核心数据 → 逐平台调用 AI 做质量检测 → 调用 AI 生成报告正文 → 同时生成 HTML 和 Markdown 报告，分别写入：
+- `output/data_quality_report.html`
+- `output/data_quality_report.md`
+
+支持 `--markdown-only` 参数仅生成 Markdown 报告（跳过 HTML 渲染）。
 
 ## 项目结构
 
@@ -90,7 +95,8 @@ data-quality-ai/
 │   └── templates/
 │       └── report.html
 └── output/
-    └── data_quality_report.html # 生成报告输出目录
+    ├── data_quality_report.html   # 生成的 HTML 报告
+    └── data_quality_report.md     # 生成的 Markdown 报告
 ```
 
 ## Mock 数据说明

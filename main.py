@@ -16,7 +16,7 @@ load_dotenv(Path(__file__).parent / ".env")
 from src.platforms import get_all_adapters
 from src.ai_quality_detector import run_ai_quality_check, AIQualityResult, QualityIssue
 from src.ai_report_generator import generate_ai_report_content
-from src.report_renderer import render_report_html
+from src.report_renderer import render_report_html, render_report_markdown
 
 
 def _mock_results_for_demo():
@@ -64,12 +64,14 @@ def _mock_results_for_demo():
 def main() -> None:
     parser = argparse.ArgumentParser(description="核心数据质量检测与报告（AI 驱动）")
     parser.add_argument("--demo", action="store_true", help="不调用 AI，使用 Mock 检测结果生成报告")
+    parser.add_argument("--markdown-only", action="store_true", help="仅生成 Markdown 报告，不生成 HTML")
     args = parser.parse_args()
 
     title = "核心数据质量检测报告"
     out_dir = Path(__file__).parent / "output"
     out_dir.mkdir(parents=True, exist_ok=True)
-    report_path = out_dir / "data_quality_report.html"
+    report_html_path = out_dir / "data_quality_report.html"
+    report_md_path = out_dir / "data_quality_report.md"
 
     if args.demo:
         print("Demo 模式：使用 Mock 检测结果，不调用 AI。")
@@ -110,9 +112,14 @@ def main() -> None:
         print("生成 AI 报告正文...")
         report_md = generate_ai_report_content(results, title=title)
 
-    print("渲染 HTML 报告...")
-    render_report_html(report_md, results, report_path, title=title)
-    print(f"报告已生成: {report_path.absolute()}")
+    if not args.markdown_only:
+        print("渲染 HTML 报告...")
+        render_report_html(report_md, results, report_html_path, title=title)
+        print(f"HTML 报告已生成: {report_html_path.absolute()}")
+
+    print("生成 Markdown 报告...")
+    render_report_markdown(report_md_path, results, title=title, include_ai_summary=True, report_md=report_md)
+    print(f"Markdown 报告已生成: {report_md_path.absolute()}")
 
 
 if __name__ == "__main__":
